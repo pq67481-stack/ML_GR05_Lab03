@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from src.evaluate import silhouette_score
+from src.evaluate import build_cluster_profile, silhouette_score
 from src.model import KMeansModel, load_config, load_model, save_model
 from src.preprocessing import check_overlap
 from src.tracking import create_run, update_progress, log_experiment
@@ -97,13 +97,22 @@ def _run_experiment(root, run_id):
     for name, frame in (("train", train_raw), ("validation", val_raw), ("test", test_raw)):
         frame.to_csv(reports / f"{name}_clusters.csv", index=False)
     profile.to_csv(reports / "cluster_profile.csv")
+    detailed_profile, cluster_percentages = build_cluster_profile(train_raw)
+    detailed_profile.to_csv(reports / "cluster_profile_detailed.csv")
+    cluster_percentages.to_csv(reports / "cluster_percentages.csv")
     (reports / "metrics.json").write_text(json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8")
     save_model(model, scaler, models_dir / "kmeans.json")
     restored, restored_scaler = load_model(models_dir / "kmeans.json")
     if restored_scaler != scaler or not np.array_equal(restored.predict(test), test_labels):
         raise AssertionError("Mô hình nạp lại không tái tạo kết quả dự đoán.")
     plot_model_selection(table, chosen, images / "elbow_silhouette.png")
+    # Đổi tọa độ tâm từ Z-score về đơn vị gốc để khớp với ba trục biểu đồ.
+    features = data_config["features"]
+    center_mean = np.array([scaler["mean"][feature] for feature in features])
+    center_std = np.array([scaler["std"][feature] for feature in features])
+    centers_original = model.cluster_centers_ * center_std + center_mean
     plot_clusters_3d(train_raw, model.labels_, images / "train_clusters_3d.png")
+    plot_clusters_3d(train_raw, model.labels_, images / "train_clusters_3d_centroids.png", centers_original)
     log_experiment(root, run_id, config, metrics)
     update_progress(root, run_id, "SAVE_RESULTS", "SUCCESS")
     return table, metrics, profile

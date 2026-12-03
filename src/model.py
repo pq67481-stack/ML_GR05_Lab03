@@ -30,24 +30,24 @@ def squared_distances(X, centers):
 
 def assign_clusters(X, centers):
     """Gán mỗi mẫu vào tâm gần nhất và trả nhãn cùng khoảng cách bình phương."""
-    distances = squared_distances(X, centers)
-    labels = distances.argmin(axis=1)
+    distances = squared_distances(X, centers) # Tính khoảng cách bình phương giữa mỗi mẫu và từng tâm
+    labels = distances.argmin(axis=1) # Gán mỗi mẫu vào tâm gần nhất
     return labels, distances[np.arange(len(X)), labels]
 
 
 def update_centers(X, labels, distances, n_clusters):
     """Tính trung bình mỗi cụm; xử lý cụm rỗng bằng điểm xa tâm từ cụm có dư."""
     labels = labels.copy()
-    counts = np.bincount(labels, minlength=n_clusters)
+    counts = np.bincount(labels, minlength=n_clusters) # Đếm số lượng mẫu trong mỗi cụm có ít nhất 1 mẫu
     for empty in np.flatnonzero(counts == 0):
         eligible = counts[labels] > 1
         # Chuyển điểm xa nhất, nhưng không lấy điểm cuối cùng của cụm nguồn.
-        index = int(np.argmax(np.where(eligible, distances, -np.inf)))
+        index = int(np.argmax(np.where(eligible, distances, -np.inf))) # Chọn điểm xa nhất từ cụm nguồn 
         source = labels[index]
-        labels[index] = empty
-        counts[source] -= 1
-        counts[empty] += 1
-    centers = np.vstack([X[labels == cluster].mean(axis=0) for cluster in range(n_clusters)])
+        labels[index] = empty # Chuyển điểm xa nhất vào cụm rỗng    
+        counts[source] -= 1 # Trừ đi 1 từ cụm nguồn 
+        counts[empty] += 1 # Thêm 1 vào cụm rỗng    
+    centers = np.vstack([X[labels == cluster].mean(axis=0) for cluster in range(n_clusters)]) # Tính trung bình của mỗi cụm
     return centers
 
 

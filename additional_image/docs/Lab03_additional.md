@@ -44,5 +44,6 @@ Lần chạy dùng `random_state=42`, `n_init=2`, `max_iter=60`, `tol=0,0001`; t
 
 - Notebook kiểm tra số pixel và kích thước mảng, giá trị RGB và kiểu đầu ra; ảnh được khôi phục đúng **512 × 600**.
 - Đã kiểm tra số màu ảnh PNG không vượt K; kết quả thực tế lần này là 3, 5 và 8 màu. Các tệp `results/segmented_k3.png`, `segmented_k5.png`, `segmented_k8.png` và `results/metrics.json` lưu bằng chứng.
+- Notebook xuất tâm RGB đã học theo từng K vào `models/kmeans_rgb.json`. Ô xuất mô hình nạp lại từng bộ tâm và kiểm tra ảnh tái tạo khớp từng pixel với ảnh PNG tương ứng.
 - Bài chỉ nhóm màu; không hiểu ngữ nghĩa và không có nhãn vùng chuẩn để tính độ chính xác nhận diện vật thể. Tâm học trên ảnh nhỏ có thể khác khi đổi kích thước, seed hoặc tham số.
 - Notebook được chạy lần lượt từ trên xuống bằng IPython. Silhouette không được tính trong lần chạy này; đề yêu cầu trực quan hóa kết quả và so sánh ảnh.

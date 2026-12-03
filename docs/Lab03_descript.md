@@ -241,20 +241,52 @@ Các kết quả được đọc từ `reports/k_selection.csv` và `reports/met
 
 Bảng là **trung bình của khách train**; thu nhập giữ đơn vị gốc chưa xác minh. Trung bình mô tả mẫu, không chứng minh nguyên nhân hay hiệu quả chiến dịch.
 
-| Cụm | Số khách train | Tuổi TB | Thu nhập năm TB | Điểm chi tiêu TB |
-|---:|---:|---:|---:|---:|
-| 0 | 1.798 | 73,79 | 158.221,04 | 63,73 |
-| 1 | 1.788 | 34,25 | 60.363,59 | 37,01 |
-| 2 | 1.793 | 74,17 | 83.865,34 | 23,51 |
-| 3 | 1.755 | 34,32 | 138.802,67 | 77,35 |
-| 4 | 1.684 | 42,78 | 158.319,80 | 22,60 |
-| 5 | 1.737 | 63,68 | 60.478,04 | 77,77 |
+| Cụm | Số khách train | Tuổi TB | Thu nhập năm TB | Điểm chi tiêu TB | Đặc điểm nổi bật |
+|---:|---:|---:|---:|---:|---|
+| 0 | 1.798 | 73,79 | 158.221,04 | 63,73 | Khách lớn tuổi, thu nhập cao, điểm chi tiêu khá cao. |
+| 1 | 1.788 | 34,25 | 60.363,59 | 37,01 | Khách trẻ hơn, thu nhập tương đối thấp, điểm chi tiêu thấp. |
+| 2 | 1.793 | 74,17 | 83.865,34 | 23,51 | Khách lớn tuổi, thu nhập tương đối thấp, điểm chi tiêu thấp. |
+| 3 | 1.755 | 34,32 | 138.802,67 | 77,35 | Khách trẻ hơn, thu nhập cao, điểm chi tiêu cao. |
+| 4 | 1.684 | 42,78 | 158.319,80 | 22,60 | Khách trung niên, thu nhập cao, điểm chi tiêu thấp. |
+| 5 | 1.737 | 63,68 | 60.478,04 | 77,77 | Khách lớn tuổi hơn, thu nhập tương đối thấp, điểm chi tiêu cao. |
+
+Các mô tả cao, thấp và trẻ hơn là so sánh tương đối giữa các nhóm trong mẫu. Mã cụm chỉ là tên nhóm; phần diễn giải được đặt sau khi xem kết quả. Các giá trị trung bình thể hiện xu hướng chung, từng khách có thể khác với mức trung bình của cụm.
 
 Ví dụ, cụm 0 và 4 có thu nhập trung bình gần nhau nhưng điểm chi tiêu trung bình khác nhau trong tập train. Không thể từ đây kết luận thu nhập gây ra hành vi chi tiêu; cũng không nên coi mọi khách trong cùng cụm đều giống đúng giá trị trung bình.
 
 ![Cụm train trong không gian ba đặc trưng](images/train_clusters_3d.png)
 
 Hình dùng ba trục theo đơn vị gốc để dễ đọc; mô hình tính khoảng cách trên đặc trưng chuẩn hóa. Vì thang đo, góc nhìn và điểm che khuất, khoảng cách nhìn trên hình không phản ánh chính xác khoảng cách mô hình dùng.
+
+![Cụm train kèm centroid](images/train_clusters_3d_centroids.png)
+
+Ảnh bổ sung có ngôi sao vàng viền đen biểu diễn centroid (tâm cụm) thực tế của mô hình; C0–C5 ghi mã của tâm. Tọa độ tâm được đổi về đơn vị gốc bằng `tâm_gốc = tâm_Z-score × độ_lệch_chuẩn_train + trung_bình_train`. Chấm nhỏ biểu diễn khách train và được làm mờ để dễ nhìn tâm. Các tâm được vẽ phía trước trong ảnh tĩnh để tránh bị chấm khách che khuất.
+
+### Hồ sơ chi tiết và tỷ lệ khách theo cụm
+
+**Mục đích:** mô tả thành phần của sáu cụm trên tập train, theo thang đo gốc. **Input:** `reports/train_clusters.csv`, có nhãn cụm và giới tính. **Cách tính:** với mỗi cụm, đếm số giá trị (`count`), tính trung bình (`mean`) và trung vị (`median`) riêng cho từng đặc trưng. Tỷ lệ Female/Male = số khách thuộc giới tính đó trong cụm / số khách của cụm × 100%. `Percent` = số khách của cụm / tổng số khách train × 100%. **Output:** hai bảng CSV và bảng hiển thị bên dưới. Giới tính dùng để mô tả cụm. **Kiểm chứng:** tổng số khách bằng 10.555; tổng tỷ lệ cụm bằng 100%; Female + Male bằng 100% trong mỗi cụm. Số liệu được lưu đầy đủ, bảng hiển thị làm tròn hai chữ số nên tổng có thể lệch nhẹ do làm tròn.
+
+| cluster | Age_count | Age_mean | Age_median | Annual Income_count | Annual Income_mean | Annual Income_median | Spending Score_count | Spending Score_mean | Spending Score_median | Gender_%Female | Gender_%Male |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 1798 | 73.79 | 74.0 | 1798 | 158221.04 | 159952.0 | 1798 | 63.73 | 64.0 | 47.78 | 52.22 |
+| 1 | 1788 | 34.25 | 34.0 | 1788 | 60363.59 | 57161.5 | 1788 | 37.01 | 38.0 | 50.22 | 49.78 |
+| 2 | 1793 | 74.17 | 75.0 | 1793 | 83865.34 | 83218.0 | 1793 | 23.51 | 23.0 | 50.42 | 49.58 |
+| 3 | 1755 | 34.32 | 33.0 | 1755 | 138802.67 | 139937.0 | 1755 | 77.35 | 78.0 | 49.23 | 50.77 |
+| 4 | 1684 | 42.78 | 42.0 | 1684 | 158319.8 | 161214.0 | 1684 | 22.6 | 22.0 | 51.37 | 48.63 |
+| 5 | 1737 | 63.68 | 63.0 | 1737 | 60478.04 | 58221.0 | 1737 | 77.77 | 79.0 | 48.88 | 51.12 |
+
+**Tỷ lệ khách theo cụm trên tập train**
+
+| cluster | Percent |
+| --- | --- |
+| 0 | 17.03 |
+| 1 | 16.94 |
+| 2 | 16.99 |
+| 3 | 16.63 |
+| 4 | 15.95 |
+| 5 | 16.46 |
+
+Các bảng tương ứng được xuất vào `reports/cluster_profile_detailed.csv` và `reports/cluster_percentages.csv` khi chạy huấn luyện. Các mô tả cụm và mã nhóm gắn với lần chạy hiện tại.
 
 ## 8. Lưu mô hình, tracking và demo
 

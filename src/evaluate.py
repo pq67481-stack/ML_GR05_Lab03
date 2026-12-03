@@ -1,6 +1,29 @@
 """Tự tính Silhouette bằng NumPy trên các đặc trưng đã chuẩn hóa."""
 
 import numpy as np
+import pandas as pd
+
+
+def build_cluster_profile(data):
+    """Tạo hồ sơ cụm và tỷ lệ khách từ bảng gốc đã gán nhãn, có đủ dữ liệu và giới tính.
+
+    Trả hai bảng: count/mean/median của ba đặc trưng kèm phần trăm giới tính
+    trong mỗi cụm, và phần trăm khách của mỗi cụm trong toàn bộ bảng đầu vào.
+    """
+    features = ["Age", "Annual Income", "Spending Score"]
+    if data.empty or data[["cluster", "Gender", *features]].isna().any().any():
+        raise ValueError("Hồ sơ cụm cần dữ liệu đầy đủ và ít nhất một khách.")
+    if not data["Gender"].isin(["Female", "Male"]).all():
+        raise ValueError("Giới tính phải là Female hoặc Male theo dữ liệu đã làm sạch.")
+    grouped = data.groupby("cluster", sort=True)
+    profile = grouped[features].agg(["count", "mean", "median"])
+    profile.columns = [f"{feature}_{statistic}" for feature, statistic in profile.columns]
+    # Mẫu số của tỷ lệ giới tính là số khách trong chính cụm đó.
+    gender_percent = pd.crosstab(data["cluster"], data["Gender"], normalize="index") * 100
+    gender_percent = gender_percent.reindex(columns=["Female", "Male"], fill_value=0)
+    profile = profile.join(gender_percent.add_prefix("Gender_%"))
+    percentages = (grouped.size() / len(data) * 100).to_frame("Percent")
+    return profile, percentages
 
 
 def silhouette_samples(X, labels, batch_size=128):
